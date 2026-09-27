@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gölge Arena — Dövüş Oyunu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="dim"></div>
+
+  <!-- Oyun içi arayüz -->
+  <div id="hud" class="hidden">
+    <div class="top">
+      <div id="p1" class="bar left">
+        <div class="name">KAAN <small>SEN</small></div>
+        <div class="hp"><div class="hp-lag"></div><div class="hp-fill"></div></div>
+        <div class="wins"></div>
+      </div>
+      <div id="timer">99</div>
+      <div id="p2" class="bar right">
+        <div class="name"><small>YAPAY ZEKÂ</small> KURT</div>
+        <div class="hp"><div class="hp-lag"></div><div class="hp-fill"></div></div>
+        <div class="wins"></div>
+      </div>
+    </div>
+    <div id="combo1" class="combo"></div>
+    <div id="combo2" class="combo right"></div>
+    <div id="move1" class="movename"></div>
+    <div id="move2" class="movename right"></div>
+    <div class="bottom">
+      <div id="p1m" class="meter"><span>ÖFKE</span><div class="meter-bar"><div class="meter-fill"></div></div><em>HAZIR! Z+X</em></div>
+      <div class="hint">Esc: Duraklat · M: Müzik</div>
+      <div id="p2m" class="meter right"><em>HAZIR!</em><div class="meter-bar"><div class="meter-fill"></div></div><span>ÖFKE</span></div>
+    </div>
+  </div>
+  <div id="announce"></div>
+  <div id="toast"></div>
+
+  <!-- Başlık ekranı -->
+  <div id="title" class="overlay">
+    <div class="panel">
+      <h1>GÖLGE <span>ARENA</span></h1>
+      <p class="tag">Tek arena · İki dövüşçü · Yalnızca biri ayakta kalır</p>
+      <div class="diffs">
+        <button class="diff" data-d="kolay">KOLAY</button>
+        <button class="diff sel" data-d="orta">ORTA</button>
+        <button class="diff" data-d="zor">ZOR</button>
+      </div>
+      <button id="startBtn" class="big">BAŞLA <small>(Enter)</small></button>
+      <div class="cols">
+        <div>
+          <h3>Kontroller</h3>
+          <table>
+            <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Sağa / sola yürü</td></tr>
+            <tr><td><kbd>↑</kbd></td><td>Zıpla (yönle birlikte takla)</td></tr>
+            <tr><td><kbd>↓</kbd></td><td>Çömel</td></tr>
+            <tr><td><kbd>Z</kbd></td><td>Yumruk</td></tr>
+            <tr><td><kbd>X</kbd></td><td>Tekme</td></tr>
+            <tr><td><kbd>C</kbd></td><td>Korunma (çömelerek alçak blok)</td></tr>
+          </table>
+          <p class="small">Alternatif: <kbd>W A S D</kbd> + <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></p>
+        </div>
+        <div>
+          <h3>Özel Hareketler <small>(→ = rakibe doğru)</small></h3>
+          <table>
+            <tr><td><kbd>↓</kbd> <kbd>→</kbd> + <kbd>Z</kbd></td><td>Ateş Topu</td></tr>
+            <tr><td><kbd>→</kbd> <kbd>↓</kbd> <kbd>→</kbd> + <kbd>Z</kbd></td><td>Ejderha Yumruğu</td></tr>
+            <tr><td><kbd>↓</kbd> <kbd>←</kbd> + <kbd>X</kbd></td><td>Kasırga Tekmesi</td></tr>
+            <tr><td><kbd>→</kbd><kbd>→</kbd> / <kbd>←</kbd><kbd>←</kbd></td><td>İleri / geri atılma</td></tr>
+            <tr><td><kbd>→</kbd><kbd>→</kbd> + <kbd>X</kbd></td><td>Uçan Diz</td></tr>
+            <tr><td>Havada <kbd>↓</kbd> + <kbd>X</kbd></td><td>Şahin Dalışı</td></tr>
+            <tr><td>Yakında <kbd>C</kbd> + <kbd>Z</kbd></td><td>Fırlatma (bloğu kırar)</td></tr>
+            <tr><td><kbd>Z</kbd> <kbd>Z</kbd> <kbd>Z</kbd> · <kbd>X</kbd> <kbd>X</kbd></td><td>Zincir kombolar</td></tr>
+            <tr><td>Öfke dolu: <kbd>Z</kbd>+<kbd>X</kbd></td><td><b>ÖFKE FIRTINASI</b> (süper)</td></tr>
+          </table>
+        </div>
+      </div>
+      <p class="small">İpuçları: Havadan gelen saldırılar ayakta, süpürme tekmesi çömelerek bloklanır. Vuruş değince özel hareketle iptal edebilirsin (ör. Z Z → Ateş Topu).</p>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <div class="panel small-panel">
+      <h2>DURAKLATILDI</h2>
+      <button id="resumeBtn" class="big">DEVAM <small>(Esc)</small></button>
+      <button id="menuBtn" class="big alt">ANA MENÜ</button>
+      <p class="small">↓→Z Ateş Topu · →↓→Z Ejderha Yumruğu · ↓←X Kasırga · →→X Uçan Diz · Havada ↓X Dalış · C+Z Fırlatma · Z+X Süper</p>
+    </div>
+  </div>
+
+  <div id="over" class="overlay hidden">
+    <div class="panel small-panel">
+      <h2 id="overTitle">ZAFER!</h2>
+      <p id="overSub"></p>
+      <button id="againBtn" class="big">TEKRAR OYNA <small>(Enter)</small></button>
+      <button id="menuBtn2" class="big alt">ANA MENÜ <small>(Esc)</small></button>
+    </div>
+  </div>
+
+  <script src="lib/three.min.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/fighter.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/stage.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
